@@ -327,7 +327,9 @@ function drawFlows(ctx) {
   if (state.unit == null) { if (MAP.fitPending) { MAP.fitPending = false; fitBrazil(); } return; }
   const u = state.unit, ua = [ds.la[u], ds.lo[u]];
   const maxV = top.length ? top[0].val : 1;
-  const wScale = d3.scaleSqrt().domain([0, maxV]).range([1, 8]), oScale = d3.scaleSqrt().domain([0, maxV]).range([0.3, 0.9]);
+  // espessura relativa ao conjunto exibido (menor→maior), faixa estreita: nem fio de cabelo nem traço grosso demais
+  const minV = top.length ? top[top.length - 1].val : 0, dom = [Math.min(minV, maxV), maxV];
+  const wScale = d3.scaleSqrt().domain(dom).range([2.2, 6]).clamp(true), oScale = d3.scaleSqrt().domain(dom).range([0.5, 0.9]).clamp(true);
   const token = ++MAP.routeToken; MAP.topLine = null;
   const colorFor = (i) => i === 0 ? css('--flow-max') : (state.dir === 'origem' ? css('--destino') : css('--origem'));
   let pending = 0, done = 0;
