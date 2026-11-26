@@ -1,7 +1,7 @@
 // ============================== state.js ==============================
 const state = {
   view: 'od', ds: 'pessoas',
-  scn: META.cenarios[0].id, cmp: '',
+  scn: META.cenario_padrao || META.cenarios[0].id, cmp: '',
   unit: null, dir: 'origem', cat: 'total', fo: '', fd: '',
   mode: 'pontos', metric: 'saidas', route: 'off', tiles: '',
   theme: 'dark',   // padrão fixo; a escolha do botão fica salva por navegador

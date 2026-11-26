@@ -31,7 +31,7 @@ function initMap() {
     preferCanvas: true, worldCopyJump: false, attributionControl: true });
   MAP.map = map;
   map.attributionControl.setPrefix(false);
-  map.attributionControl.addAttribution('Malhas © IBGE · dados OD © EPL/PNL 2035');
+  map.attributionControl.addAttribution('Malhas © IBGE · dados OD © EPL/' + META.pnl);
   [['pWorld', 200], ['pBase', 210], ['pMain', 300], ['pFlows', 450], ['pSel', 620]]
     .forEach(([n, z]) => { map.createPane(n).style.zIndex = z; });
   const cv = (pane) => L.canvas({ pane, padding: 0.4 });
@@ -269,7 +269,7 @@ function chorTipHtml(ctx, it) {
   const sign = state.metric === 'saldo' && it.v > 0 ? '+' : '';
   return `<div class="t1">${escapeHtml(name)}</div><div class="t2">${METRIC_LABEL[state.metric]} · ${ds.unitLabel}</div>
     <div class="tip-total-row"><span>Valor</span><b>${sign}${fmtInt(it.v)}</b></div>
-    <div class="tip-meta">${uf ? 'clique: filtrar esta UF como origem' : ds.key === 'pessoas' ? 'valor da UTP à qual o município pertence' : 'clique: selecionar'}</div>`;
+    <div class="tip-meta">${uf ? 'clique: filtrar esta UF como origem' : ds.key === 'pessoas' ? (PES_MUN ? 'clique: selecionar' : 'valor da UTP à qual o município pertence') : 'clique: selecionar'}</div>`;
 }
 
 function drawMapLegend(sc, ds) {

@@ -1,0 +1,26 @@
+{
+  "base": "pnl2050",
+  "output": "docs/index.html",
+  "titulo": "Matriz OD PNL 2050 — Inteligência de Planejamento",
+  "pnl": "PNL 2050",
+  "rotulo_cenario": "HORIZONTE",
+  "cenario_padrao": "h2050",
+  "nivel_pessoas": "municipio",
+  "raw_dir": "data/raw/2050",
+  "fonte": {
+    "orgao": "EPL — Empresa de Planejamento e Logística S.A. (Plano Nacional de Logística 2050)",
+    "portal": "https://portal.epl.gov.br/",
+    "portal_ontl": "https://ontl.epl.gov.br/",
+    "url_download_exata": null,
+    "observacao": "Base PNL 2050 recebida diretamente (revisão da base 2035; os totais não foram reconciliados com a anterior). URL exata de download não confirmada. Versão para GitHub Pages: apenas os horizontes 2035 e 2050 (a completa, com 6 horizontes, tem 114 MB)."
+  },
+  "rotas": {
+    "osrm_url": "https://router.project-osrm.org",
+    "top_pares_pessoas": 548,
+    "top_pares_cargas": 400
+  },
+  "horizontes": [
+    2035,
+    2050
+  ]
+}

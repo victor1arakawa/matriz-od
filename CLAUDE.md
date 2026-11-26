@@ -22,6 +22,9 @@ Testar no navegador: `python -m http.server 8765 --directory dist` (ou `preview_
 - `vendor/` — Leaflet, D3, d3-sankey, fontes (base64) e `MANIFEST.json` com URL/SHA-256 de cada um.
 - `legado/` — os dois dashboards antigos (dependiam de CDN/CARTO). Só referência.
 
+## Versão PNL 2050 (build/config_pnl2050.json)
+`python build/build.py --config build/config_pnl2050.json` (ou `build.bat 2050`) → `dist/matriz_od_pnl2050.html`. Lê `data/raw/2050/` via `build/pnl2050.py` (cargas: `.rds` → `build/rds_cargas.R` com Rscript → CSVs por horizonte em `build/cache/cargas_2050/`; pessoas: `.7z` → CSVs por modal). Um cenário por horizonte (`h2025`…`h2050`), `META.nivel_pessoas = 'municipio'` (`PES_MUN` no front: pessoas sem UTP, unidade = município), `META.pnl`/`rotulo_cenario`/`cenario_padrao`. Macroproduto→grupo em `build/macro_grupo.json`. Validar: `python build/validate_pnl2050.py`. Totais **não** reconciliados com a base 2035 (decisão do usuário: nova base é revisão). HTML ~114 MB: não cabe no Pages/Cloudflare sem reduzir horizontes.
+
 ## Formato dos dados embutidos
 Cada dataset/cenário é um bloco gzip+base64 de colunas little-endian: `o`(u16) `d`(u16) e uma coluna por modal/categoria, **`i4` ou `f8` conforme a magnitude** (fluxos ×10 estouram int32: há par de minério > 2,1 bi; o layout — tipo e offset de cada coluna — vem em `META.cenarios[].{pessoas,cargas}.layout`, alinhado a 8 bytes). Arestas ordenadas por (origem, destino) e sem repetição (o front usa busca binária). Índices por origem/destino são CSR construídos no navegador. Valores de cargas estão ×10 (uma casa decimal); pessoas ×1.
 

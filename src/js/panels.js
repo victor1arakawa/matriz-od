@@ -37,6 +37,9 @@ function syncControls() {
   const multi = META.cenarios.length > 1;
   $('scn-wrap').classList.toggle('hidden', !multi); $('cmp-wrap').classList.toggle('hidden', !multi);
   if (multi) {
+    const hz = META.rotulo_cenario === 'HORIZONTE';
+    $('scn-wrap').firstElementChild.textContent = hz ? 'Horizonte' : 'Cenário';
+    $('cmp-wrap').firstElementChild.textContent = hz ? 'Comparar com horizonte' : 'Comparar com';
     $('scn-select').innerHTML = META.cenarios.map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
     $('cmp-select').innerHTML = '<option value="">— nenhum —</option>' + META.cenarios.filter((c) => c.id !== state.scn).map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
     $('scn-select').value = state.scn; $('cmp-select').value = state.cmp;
@@ -46,20 +49,20 @@ function syncControls() {
 // ---------------- cabeçalho / KPIs ----------------
 function renderHeader(ds, S) {
   const sc = META.cenarios.find((c) => c.id === state.scn);
-  $('eyebrow').textContent = 'PNL 2035 · CENÁRIO ' + sc.label.toUpperCase();
+  $('eyebrow').textContent = `${META.pnl} · ${META.rotulo_cenario} ${sc.label.toUpperCase()}`;
   $('h1').innerHTML = ds.key === 'pessoas'
-    ? 'Matriz OD de Pessoas <span>entre Unidades Territoriais de Planejamento</span>'
+    ? `Matriz OD de Pessoas <span>entre ${PES_MUN ? 'municípios' : 'Unidades Territoriais de Planejamento'}</span>`
     : 'Matriz OD de Cargas <span>entre zonas de planejamento logístico</span>';
   const total = S.checks.reduce((a, b) => a + b, 0) / ds.scale;
   const k = (v, l, acc) => `<div class="kpi"><div class="val${acc ? ' accent' : ''}">${v}</div><div class="lbl">${l}</div></div>`;
   $('kpis').innerHTML = ds.key === 'pessoas'
-    ? k(fmtInt(ds.n), 'UTPs') + k(fmtInt(ds.nMun), 'Municípios') + k(fmtInt(S.n), 'Pares OD') + k(fmtShort(total), 'Viagens/ano', 1)
+    ? (PES_MUN ? k(fmtInt(ds.n), 'Municípios') : k(fmtInt(ds.n), 'UTPs') + k(fmtInt(ds.nMun), 'Municípios')) + k(fmtInt(S.n), 'Pares OD') + k(fmtShort(total), 'Viagens/ano', 1)
     : k(fmtInt(ds.n), 'Zonas') + k(fmtInt(S.n), 'Pares OD') + k(fmtShort(total), 'Toneladas/ano', 1);
   const inf = S.info, nt = $('data-notice');
   const partial = inf.linhas_dicionario && inf.linhas_csv < 0.9 * inf.linhas_dicionario;
   nt.classList.toggle('hidden', !partial);
   if (partial) nt.innerHTML = `<b>Atenção — dados parciais:</b> o arquivo de ${ds.key} fornecido tem ${fmtInt(inf.linhas_csv)} linhas, mas o dicionário de dados declara ${fmtInt(inf.linhas_dicionario)} (matriz densa ${fmtInt(ds.n)}²). Só ${nf1.format(inf.n / (ds.n * ds.n) * 100)}% dos pares OD estão presentes; totais por unidade, <b>entradas e saldos</b> podem estar subestimados. Confirme o arquivo original junto à EPL.`;
-  $('foot-src').textContent = 'Fonte: EPL/PNL 2035 — cenário ' + sc.label + ' · malhas IBGE · coordenadas municípios-brasil (MIT)';
+  $('foot-src').textContent = `Fonte: EPL/${META.pnl} — ${META.rotulo_cenario.toLowerCase()} ` + sc.label + ' · malhas IBGE · coordenadas municípios-brasil (MIT)';
   $('foot-note').textContent = `v${META.versao} · gerado em ${META.gerado_em.slice(0, 10)} · renderizado localmente, sem envio de dados`;
 }
 
@@ -74,7 +77,7 @@ function catBreakdownHtml(ds, sums, total) {
 function unitTipHtml(unit, mun) {
   const ds = curDs(), S = curScn();
   let html = ds.key === 'pessoas'
-    ? `<div class="t1">${escapeHtml(mun)}</div><div class="t2">UTP: ${escapeHtml(ds.name[unit])} · ${ds.meta.units.n[unit]} municípios</div>`
+    ? (PES_MUN ? `<div class="t1">${escapeHtml(ds.name[unit])}</div><div class="t2">município ${ds.id[unit]}</div>` : `<div class="t1">${escapeHtml(mun)}</div><div class="t2">UTP: ${escapeHtml(ds.name[unit])} · ${ds.meta.units.n[unit]} municípios</div>`)
     : `<div class="t1">${escapeHtml(ds.name[unit])}</div><div class="t2">zona ${ds.id[unit]}${ds.uf[unit] < 0 ? ' · exterior' : ''}</div>`;
   if (!CTX) return html;
   if (state.unit === unit) {
@@ -121,7 +124,7 @@ function searchGroups(q) {
       const mems = ds.munByUnit[u]; let mc = 0;
       const rows = mems.map((mi) => { const isM = ds.munNN[mi].includes(q); if (isM) mc++; return { name: ds.meta.mun.name[mi], isM }; });
       const sede = ds.nn[u].includes(q);
-      if (mc > 0 || sede) out.push({ unit: u, title: ds.name[u], sub: `${mems.length} cidade${mems.length > 1 ? 's' : ''} · UTP ${ds.id[u]}`, mc, rows });
+      if (mc > 0 || sede) out.push({ unit: u, title: ds.name[u], sub: PES_MUN ? `município ${ds.id[u]}` : `${mems.length} cidade${mems.length > 1 ? 's' : ''} · UTP ${ds.id[u]}`, mc, rows });
     }
     out.sort((a, b) => b.mc - a.mc || a.rows.length - b.rows.length);
   } else {
@@ -333,7 +336,7 @@ function renderIndicators(ctx) {
     }
   }
   $('ind-grid').innerHTML = cards.join('');
-  $('ind-note').textContent = 'Distâncias são em linha reta entre os pontos de referência das unidades (sede da UTP / município da zona); a distância rodoviária real é maior. ' +
+  $('ind-note').textContent = 'Distâncias são em linha reta entre os pontos de referência das unidades (' + (PES_MUN ? 'município' : 'sede da UTP / município da zona') + '); a distância rodoviária real é maior. ' +
     (ds.key === 'pessoas' ? 'Volume × km = pax·km.' : 'Volume × km = t·km; fluxos de/para o exterior ficam fora de distâncias e t·km (o ponto do país/continente é apenas ilustrativo).');
 }
 
@@ -348,7 +351,7 @@ function rankRows(ctx) {
     let cv = null;
     if (cmp) { const [a, b] = state.dir === 'origem' ? [state.unit, t.other] : [t.other, state.unit]; const e2 = findEdge(cmp, a, b); cv = e2 < 0 ? 0 : edgeVal(cmp, ctx.cs, e2) / ds.scale; }
     const r = routeFor(ds.key, state.unit, t.other);
-    return { name: ds.name[t.other], sub: (ds.key === 'pessoas' ? `UTP ${ds.id[t.other]} · ${ds.meta.units.n[t.other]} municípios` : ufLabel(ds, t.other)), val: t.val, km: S.dist[t.e], road: r ? r.km : null, click: t.other, cmpVal: cv };
+    return { name: ds.name[t.other], sub: (ds.key === 'pessoas' && !PES_MUN ? `UTP ${ds.id[t.other]} · ${ds.meta.units.n[t.other]} municípios` : ufLabel(ds, t.other)), val: t.val, km: S.dist[t.e], road: r ? r.km : null, click: t.other, cmpVal: cv };
   });
 }
 const ufLabel = (ds, i) => ds.uf[i] >= 0 ? UFS[ds.uf[i]].sg : 'Exterior';

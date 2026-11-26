@@ -2,6 +2,7 @@
 // Modelo de dados: colunas binárias (Uint16/Int32) por dataset e cenário, índices CSR e agregações memorizadas.
 const META = JSON.parse($('meta').textContent);
 const UFS = META.ufs;
+const PES_MUN = META.nivel_pessoas === 'municipio';   // base PNL 2050: pessoas já vêm por município (sem UTP)
 const N_UF = UFS.length;               // índice N_UF = "Exterior" nas matrizes UF×UF
 const MACROS = [...new Set(UFS.map((u) => u.macro))];
 const UF_BY_CD = {}; UFS.forEach((u, i) => { UF_BY_CD[u.cd] = i; });

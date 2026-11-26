@@ -62,7 +62,7 @@ async function render() {
   renderBanner(ctx);
   const ch = state.mode !== 'pontos';
   $('map-sub').textContent = state.unit == null
-    ? (ch ? `${METRIC_LABEL[state.metric]} por ${state.mode === 'uf' ? 'UF' : ds.key === 'pessoas' ? 'município (valor da UTP)' : 'zona'}` : `todos os ${ds.key === 'pessoas' ? 'municípios' : 'pontos'} · nenhuma unidade selecionada`)
+    ? (ch ? `${METRIC_LABEL[state.metric]} por ${state.mode === 'uf' ? 'UF' : ds.key === 'pessoas' ? (PES_MUN ? 'município' : 'município (valor da UTP)') : 'zona'}` : `todos os ${ds.key === 'pessoas' ? 'municípios' : 'pontos'} · nenhuma unidade selecionada`)
     : `${ds.name[state.unit]} · ${state.dir === 'origem' ? 'principais destinos' : 'principais origens'} (${ctx.top.length}) · ${state.route === 'off' ? 'linhas de desejo' : 'rotas rodoviárias'}`;
   mapRender(ctx);
   renderSankey(ctx); renderCatLegend(ds); renderMapLegendRow();

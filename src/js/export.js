@@ -77,7 +77,7 @@ function exportPngMap() {
   const ds = curDs(), title = state.unit == null ? $('map-sub').textContent : $('map-sub').textContent;
   out.push(`<text x="12" y="20" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${css('--text')}">${escapeHtml($('h1').textContent)}</text>
     <text x="12" y="38" font-family="Arial, sans-serif" font-size="11.5" fill="${css('--text-muted')}">${escapeHtml(title)} · ${escapeHtml(META.cenarios.find((c) => c.id === state.scn).label)} · ${stamp()}</text>
-    <text x="${W - 8}" y="${H + TOP - 6}" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" fill="${css('--text-dim')}">Fonte: EPL/PNL 2035 · malhas IBGE${state.tiles ? ' (mapa-base online não incluído na imagem)' : ''}</text>`);
+    <text x="${W - 8}" y="${H + TOP - 6}" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" fill="${css('--text-dim')}">Fonte: EPL/${META.pnl} · malhas IBGE${state.tiles ? ' (mapa-base online não incluído na imagem)' : ''}</text>`);
   if (ch) {
     const sc = chorLegendScale();
     if (sc) {

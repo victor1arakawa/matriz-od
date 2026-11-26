@@ -1,47 +1,38 @@
 {
- "gerado_em": "2026-10-01T11:30:15",
+ "gerado_em": "2026-11-26T16:42:50",
  "versao_build": "2.0.0",
  "fonte": {
-  "orgao": "EPL — Empresa de Planejamento e Logística S.A. (Plano Nacional de Logística 2035)",
-  "portal": "https://portal.epl.gov.br/plano-nacional-de-logistica-2035",
-  "portal_ontl": "https://ontl.epl.gov.br/planejamento-pnl-2035/",
+  "orgao": "EPL — Empresa de Planejamento e Logística S.A. (Plano Nacional de Logística 2050)",
+  "portal": "https://portal.epl.gov.br/",
+  "portal_ontl": "https://ontl.epl.gov.br/",
   "url_download_exata": null,
-  "observacao": "Os ZIPs foram recebidos diretamente; a URL exata de download não foi confirmada. Preencha 'url_download_exata' quando conhecida."
+  "observacao": "Base PNL 2050 recebida diretamente (revisão da base 2035; os totais não foram reconciliados com a anterior). URL exata de download não confirmada. Versão para GitHub Pages: apenas os horizontes 2035 e 2050 (a completa, com 6 horizontes, tem 114 MB)."
  },
  "arquivos": {
-  "od-pessoas-2035-referencial.zip": {
-   "sha256": "5371c23bf028da4f2e1941fc4d94fba13ed2e3b392ee1052edc6a0a2dc1e2fbf",
-   "bytes": 563294,
-   "membros": {
-    "2035_referencial/": 0,
-    "2035_referencial/dicionario_dados.xlsx": 15111,
-    "2035_referencial/matriz_pessoas.csv": 1667576,
-    "2035_referencial/municipios.csv": 144110,
-    "2035_referencial/utp.csv": 32941
-   }
+  "dicionario_bases_dados.xlsx": {
+   "sha256": "278559d5049a3bf83e719d5a9d14155eedd35364de50d34267d06460114b8ef9",
+   "bytes": 169712
   },
-  "od-cargas-2035-referencial.zip": {
-   "sha256": "c588643d1b8645495c0e6c0596e650b8077d57a582b34e1dbbdf779e38d693e1",
-   "bytes": 59431088,
-   "membros": {
-    "2035_referencial/": 0,
-    "2035_referencial/dicionario_dados.xlsx": 14173,
-    "2035_referencial/matriz_cargas.csv": 716398785,
-    "2035_referencial/zonas.csv": 147691
-   }
+  "matrizes_empilhadas.zip": {
+   "sha256": "266fb5add1a9b22b318aa974b98e15e295c7312dff0a0087001a7d52073dcdeb",
+   "bytes": 723174710
+  },
+  "Insumos-Matrizes pessoas.7z": {
+   "sha256": "61d19832277b90a912a07165beed6b0bae52ac5f2153bdc2d9b52216fa1f6cd6",
+   "bytes": 179555784
   }
  },
  "cenarios": [
   {
-   "id": "ref2035",
+   "id": "h2035",
    "pessoas": {
-    "n": 75601,
+    "n": 1672088,
     "checks": [
-     1776259297,
-     420132954,
-     7345501,
-     1649564,
-     126153014
+     6400717741,
+     6697701252,
+     4490735,
+     201579831,
+     93472327
     ],
     "layout": [
      [
@@ -50,43 +41,43 @@
      ],
      [
       "u2",
-      151208
+      3344176
      ],
      [
       "i4",
-      302416
+      6688352
      ],
      [
       "i4",
-      604824
+      13376704
      ],
      [
       "i4",
-      907232
+      20065056
      ],
      [
       "i4",
-      1209640
+      26753408
      ],
      [
       "i4",
-      1512048
+      33441760
      ]
     ],
-    "bytes": 1814452,
-    "duplicados_somados": 1,
-    "linhas_csv": 76009,
-    "linhas_dicionario": 2343962
+    "bytes": 40130112,
+    "duplicados_somados": 14,
+    "linhas_csv": 3388983,
+    "descartadas": 0
    },
    "cargas": {
-    "n": 2571162,
+    "n": 1949992,
     "checks": [
-     12027238159,
-     5786376411,
-     9094444264,
-     9836829456,
-     9163214725,
-     5937096289
+     7583693726,
+     2650824064,
+     3211616307,
+     5515854445,
+     4600901009,
+     2681973857
     ],
     "layout": [
      [
@@ -95,50 +86,167 @@
      ],
      [
       "u2",
-      5142328
+      3899984
      ],
      [
       "i4",
-      10284656
+      7799968
      ],
      [
       "i4",
-      20569304
+      15599936
      ],
      [
       "i4",
-      30853952
+      23399904
      ],
      [
       "i4",
-      41138600
-     ],
-     [
-      "f8",
-      51423248
+      31199872
      ],
      [
       "i4",
-      71992544
+      38999840
+     ],
+     [
+      "i4",
+      46799808
      ]
     ],
-    "bytes": 82277192,
+    "bytes": 54599776,
     "duplicados_somados": 0,
-    "linhas_dicionario": 31236922,
-    "linhas_csv": 31236921
+    "linhas_csv": 1949992,
+    "descartadas": 0
+   }
+  },
+  {
+   "id": "h2050",
+   "pessoas": {
+    "n": 1672088,
+    "checks": [
+     6346164533,
+     6631580313,
+     4568374,
+     195945111,
+     92253442
+    ],
+    "layout": [
+     [
+      "u2",
+      0
+     ],
+     [
+      "u2",
+      3344176
+     ],
+     [
+      "i4",
+      6688352
+     ],
+     [
+      "i4",
+      13376704
+     ],
+     [
+      "i4",
+      20065056
+     ],
+     [
+      "i4",
+      26753408
+     ],
+     [
+      "i4",
+      33441760
+     ]
+    ],
+    "bytes": 40130112,
+    "duplicados_somados": 14,
+    "linhas_csv": 3388983,
+    "descartadas": 0
+   },
+   "cargas": {
+    "n": 1880479,
+    "checks": [
+     7983615689,
+     2568613913,
+     3136229278,
+     7079986023,
+     3508513321,
+     2551502067
+    ],
+    "layout": [
+     [
+      "u2",
+      0
+     ],
+     [
+      "u2",
+      3760960
+     ],
+     [
+      "i4",
+      7521920
+     ],
+     [
+      "i4",
+      15043840
+     ],
+     [
+      "i4",
+      22565760
+     ],
+     [
+      "i4",
+      30087680
+     ],
+     [
+      "i4",
+      37609600
+     ],
+     [
+      "i4",
+      45131520
+     ]
+    ],
+    "bytes": 52653436,
+    "duplicados_somados": 0,
+    "linhas_csv": 1880479,
+    "descartadas": 0
    }
   }
  ],
+ "cargas_resumo": {
+  "linhas": 14197985,
+  "linhas_invalidas": 3922,
+  "t_invalidas_base": 61040.1902,
+  "t_base": 2396264655.0663,
+  "na_por_horizonte": {
+   "2025": 0,
+   "2030": 0,
+   "2035": 0,
+   "2040": 0,
+   "2045": 0,
+   "2050": 0
+  },
+  "total_t": {
+   "2025": 2400805104.6288,
+   "2030": 2568922490.9682,
+   "2035": 2624496756.1692,
+   "2040": 2642049705.4031,
+   "2045": 2651161659.3179,
+   "2050": 2682855935.4077
+  }
+ },
  "saida": {
-  "matriz_od.html": {
-   "sha256": "d71ba503cc05b90fd4779e5b2cd802e4456ca01920f9ad432915e32f938bd6bf",
-   "bytes": 17224300
+  "index.html": {
+   "sha256": "e8127311a75fc77f1a7908fc33ae89fb375ba6b6d32a949a495958e31d48a62e",
+   "bytes": 39921947
   }
  },
  "avisos": [
-  "UTP 409 (Belém do São Francisco - PE): sede não localizada entre os municípios; usado centroide",
-  "UTP 260850 (Lagoa de Itaenga): sede não localizada entre os municípios; usado centroide",
-  "[ref2035] pessoas: CSV tem 76,009 linhas e o dicionário declara 2,343,962 — arquivo parcial; totais por unidade, entradas e saldos refletem só os pares presentes",
-  "[ref2035] pessoas: 1 par(es) OD repetido(s) no CSV foram somados"
+  "cargas: 3,922 linhas descartadas por origem/destino fora do cadastro (código que não é município IBGE nem zona externa; 61,040 t de 2,396,264,655 t no ano-base)",
+  "[2035] pessoas: 14 par(es) OD repetido(s) somado(s)",
+  "[2050] pessoas: 14 par(es) OD repetido(s) somado(s)"
  ]
 }

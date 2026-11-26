@@ -15,6 +15,13 @@ Abra `dist/matriz_od.html` no Chrome/Edge/Firefox recentes (duplo clique). Nada 
 
 Recursos: busca por cidade (ignora acento) · filtro por modal/categoria · **filtro por UF/macrorregião de origem e de destino** · mapa de pontos e fluxos, **coroplético por UF ou município** (saídas, entradas, saldo, volume×km) · **rota rodoviária** no lugar do arco (pré-calculada; ou consulta online ao OSRM) · Sankey · indicadores (distância média, volume×km, concentração top 1/5/10, saldo, % intra-UF) · ranking expansível com distância · comparação entre cenários (quando houver mais de um) · **camadas GeoJSON** (arraste um `.geojson` sobre o mapa: SNV, ferrovias, concessões…) · tema claro/escuro · exportação de CSV, PNG do mapa/Sankey e PDF (impressão) · **link com o estado atual** (botão "Copiar link").
 
+## Versão PNL 2050 (nova base da EPL)
+`dist/matriz_od_pnl2050.html` — mesmo dashboard, com a base revisada do PNL 2050: **seis horizontes (2025, 2030, 2035, 2040, 2045, 2050)** escolhidos no seletor "Horizonte" (e "Comparar com horizonte"). Pessoas passam a ser **por município** (5.570; modais automóvel = rodoviária particular, ônibus = rodoviária coletiva, hidro, ferro e aéreo) e cargas ficam entre 5.570 municípios + 19 zonas externas, nos mesmos 6 grupos (CGC, CGNC, GL, GSA, GSM, OGSM) obtidos dos 46 macroprodutos pela tabela `build/macro_grupo.json` (editável).
+- **Arquivo grande (~114 MB)**: carrega os 6 horizontes comprimidos e descomprime só o horizonte escolhido. Passa do limite de 100 MB do GitHub/25 MB do Cloudflare Pages; para publicar, reduza os horizontes (ver `build/pnl2050.py`).
+- Regenerar: `build.bat 2050` (1ª vez exige R e 7-Zip; lê `data/raw/2050/`: dicionário `.xlsx`, `matrizes_empilhadas.zip`, `Insumos-Matrizes pessoas.7z`). Valida com `build/validate_pnl2050.py`.
+- A base 2050 é uma revisão: **os totais não foram reconciliados com a de 2035** (cargas 2035: ~2,6 bi t na nova contra ~5,2 bi t na antiga). 3.922 linhas de cargas (0,003% da carga) com origem/destino que não é município nem zona externa foram descartadas (registrado no manifesto).
+- O código `558` do dicionário (Guiana Francesa) foi tratado como `5580`.
+
 ## Regenerar o dashboard (só quem atualiza dados)
 Requer Python 3.10+.
 

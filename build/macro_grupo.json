@@ -1,0 +1,14 @@
+{
+ "_nota": "Macroproduto (base 2050) -> grupo de carga. Segue a aba 'SH por macroproduto' do dicionario; os 4 nomes abaixo marcados com * nao constam na aba por esse nome e foram deduzidos pelo codigo SH: Celulose/Papel (SH 47/48 = 'Papel e celulose', CGC), Aluminio (SH 76 = 'Produtos siderurgicos', CGNC), Algodao (SH 5201 = 'Outras CGC'). Edite aqui para corrigir.",
+ "Alimentos industrializados":"cgc","Bebidas":"cgc","Café, chá, mate e especiarias":"cgc","Carnes":"cgc","Cimento":"cgc","Eletrônicos":"cgc",
+ "Embalagens plásticas, botijões para gás, pallets de madeira e garrafas de vidro":"cgc","Frutas e verduras":"cgc",
+ "Inseticidas, fungicidas e herbicidas":"cgc","Laticínios":"cgc","Madeira e carvão":"cgc","Máquinas, aparelhos e materiais elétricos":"cgc",
+ "Medicamentos":"cgc","Obras de ferro fundido":"cgc","Outras CGC":"cgc","Plásticos e suas obras":"cgc",
+ "Pneus, componentes e acessórios de automóveis":"cgc","Produtos de higiene e limpeza":"cgc","Produtos químicos":"cgc","Ração animal":"cgc","Vestuário":"cgc",
+ "Papel e obras de pasta de celulose":"cgc","Celulose e pastas de madeira":"cgc","Algodão":"cgc",
+ "Animais vivos":"cgnc","Cargas especiais":"cgnc","Outras CGNC":"cgnc","Produtos siderúrgicos":"cgnc","Veículos automotivos":"cgnc","Alumínio":"cgnc",
+ "Biocombustíveis":"gl","Combustíveis derivados do petróleo":"gl","GLP":"gl","Óleo bruto":"gl",
+ "Açúcar":"gsa","Arroz":"gsa","Farelo de soja":"gsa","Milho":"gsa","Soja":"gsa","Trigo":"gsa",
+ "Minério de ferro":"gsm",
+ "Adubos e fertilizantes":"ogsm","Carvão mineral":"ogsm","Outros GSM":"ogsm","Petroquímicos sólidos":"ogsm","Sal":"ogsm"
+}

@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 CACHE = ROOT / "build" / "cache"
 VERSION = "2.0.0"
 
@@ -257,6 +258,51 @@ def optional_json(path):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def load_pnl2050(cfg, coords, warnings, manifest, rebuild):
+    """Base PNL 2050: pessoas e cargas por município, um cenário por horizonte (2025–2050)."""
+    import pnl2050 as P
+    raw = ROOT / cfg["raw_dir"]
+    intl = json.loads((ROOT / "data" / "geo" / "intl_zones.json").read_text(encoding="utf-8"))
+    pes_units, car_units, pes_mun = P.territorio(raw, coords, intl, UF_IDX, UFS, warnings)
+    log(f"  território: {len(pes_units)} municípios + {len(car_units) - len(pes_units)} zonas externas")
+    for f in ("dicionario_bases_dados.xlsx", "matrizes_empilhadas.zip", "Insumos-Matrizes pessoas.7z"):
+        manifest["arquivos"][f] = {"sha256": P.sha(raw / f), "bytes": (raw / f).stat().st_size}
+    cdir, resumo = P.cargas_csvs(raw, log, warnings)
+    manifest["cargas_resumo"] = resumo
+    if resumo["linhas_invalidas"]:
+        warnings.append(f"cargas: {resumo['linhas_invalidas']:,} linhas descartadas por origem/destino fora do cadastro "
+                        f"(código que não é município IBGE nem zona externa; {resumo['t_invalidas_base']:,.0f} t de {resumo['t_base']:,.0f} t no ano-base)")
+    zdir = CACHE / "pessoas_2050"
+    P.extract_7z(raw / "Insumos-Matrizes pessoas.7z", zdir, log)
+    scen_meta, blobs = [], {}
+    key0 = manifest["arquivos"]["matrizes_empilhadas.zip"]["sha256"][:12] + manifest["arquivos"]["Insumos-Matrizes pessoas.7z"]["sha256"][:12]
+    for ano in cfg.get("horizontes", P.HORIZONTES):
+        sid = f"h{ano}"
+        cp = CACHE / f"{sid}_{key0}.json"
+        if cp.exists() and not rebuild:
+            cached = json.loads(cp.read_text()); log(f"== {ano}: em cache")
+        else:
+            log(f"== horizonte {ano}")
+            o, d, vals, bad, nrows, dup = P.load_pessoas(zdir, ano, pes_units)
+            raw_p, chk_p = encode_edges(o, d, vals)
+            chk_p["linhas_csv"] = int(nrows); chk_p["descartadas"] = int(bad); chk_p["duplicados_somados"] = dup
+            o, d, vals, bad, nrows = P.load_cargas(cdir / f"cargas_{ano}.csv.gz", car_units)
+            raw_c, chk_c = encode_edges(o, d, vals)
+            chk_c["linhas_csv"] = int(nrows); chk_c["descartadas"] = int(bad)
+            cached = dict(p=gz_b64(raw_p), pc=chk_p, c=gz_b64(raw_c), cc=chk_c)
+            cp.write_text(json.dumps(cached))
+        blobs[sid] = cached
+        for nm, chk in (("pessoas", cached["pc"]), ("cargas", cached["cc"])):
+            if chk.get("descartadas"):
+                warnings.append(f"[{ano}] {nm}: {chk['descartadas']} linhas com município fora do cadastro foram descartadas")
+            if chk.get("duplicados_somados"):
+                warnings.append(f"[{ano}] {nm}: {chk['duplicados_somados']} par(es) OD repetido(s) somado(s)")
+        scen_meta.append(dict(id=sid, label=str(ano), pessoas=cached["pc"], cargas=cached["cc"]))
+        manifest["cenarios"].append(dict(id=sid, pessoas=cached["pc"], cargas=cached["cc"]))
+        log(f"  pessoas: {cached['pc']['n']:,} pares · cargas: {cached['cc']['n']:,} pares")
+    return pes_units, car_units, pes_mun, scen_meta, blobs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(ROOT / "build" / "config.json"))
@@ -272,7 +318,12 @@ def main():
     pes_units = car_units = pes_mun = None
     pes_check = {}; car_check = {}
 
-    for sc in cfg["scenarios"]:
+    if cfg.get("base") == "pnl2050":
+        pes_units, car_units, pes_mun, scen_meta, blobs = load_pnl2050(cfg, coords, warnings, manifest, a.rebuild)
+        cfg_scen = []
+    else:
+        cfg_scen = cfg["scenarios"]
+    for sc in cfg_scen:
         log(f"== cenário {sc['id']}")
         pzip, czip = ROOT / sc["pessoas_zip"], ROOT / sc["cargas_zip"]
         for z in (pzip, czip):
@@ -331,7 +382,8 @@ def main():
     overlays = []
     for p in sorted((ROOT / "data" / "overlays").glob("*.geojson")):
         overlays.append(dict(nome=p.stem, geojson=json.loads(p.read_text(encoding="utf-8"))))
-    meta = dict(titulo=cfg["titulo"], versao=VERSION, gerado_em=manifest["gerado_em"], fonte=cfg["fonte"],
+    meta = dict(pnl=cfg.get("pnl", "PNL 2035"), rotulo_cenario=cfg.get("rotulo_cenario", "CENÁRIO"), cenario_padrao=cfg.get("cenario_padrao"),
+                nivel_pessoas=cfg.get("nivel_pessoas", "utp"), titulo=cfg["titulo"], versao=VERSION, gerado_em=manifest["gerado_em"], fonte=cfg["fonte"],
                 osrm_url=cfg["rotas"]["osrm_url"],
                 ufs=[dict(cd=cd, sg=sg, nm=nm, macro=mc) for cd, sg, nm, mc in UFS],
                 cenarios=scen_meta, pessoas=pes_meta, cargas=car_meta,
