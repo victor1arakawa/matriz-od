@@ -138,7 +138,12 @@ function setTiles(provider) {
 })();
 
 // ---------- pontos ----------
-function dotRadius(big) { const z = MAP.map.getZoom(); const r = Math.max(1.5, Math.min(7, 0.9 + (z - 3) * 0.75)); return big ? r * 1.7 : r; }
+function dotRadius(big, sel) {
+  const z = MAP.map.getZoom(), r = Math.max(1.5, Math.min(7, 0.9 + (z - 3) * 0.75));
+  if (!big) return r;
+  // destinos/origens conectados: só um pouco maiores que o ponto neutro (senão se amontoam e escondem as linhas); a unidade selecionada se destaca
+  return sel ? Math.min(r * 1.6, 7.5) : Math.min(r * 1.1 + 0.6, 4.6);
+}
 const plusRadius = () => Math.max(1.8, dotRadius(false) * 0.95);
 
 // "+" com nível de detalhe por zoom: ao afastar, ficam mais transparentes e só os mais importantes
@@ -156,7 +161,7 @@ function applyPlusZoom(p, zp) {
 }
 function updateDotSizes() {
   const zp = plusZoomParams();
-  for (const p of MAP.points) { if (p.plus) applyPlusZoom(p, zp); else p.m.setRadius(dotRadius(p.big)); }
+  for (const p of MAP.points) { if (p.plus) applyPlusZoom(p, zp); else p.m.setRadius(dotRadius(p.big, p.sel)); }
 }
 // percentil de importância de cada PONTO (0 = mais importante), memorizado por base/cenário.
 // Importância = volume de entrada+saída da unidade; em pessoas divide-se entre os municípios da UTP.
@@ -329,7 +334,7 @@ function drawFlows(ctx) {
   const maxV = top.length ? top[0].val : 1;
   // espessura relativa ao conjunto exibido (menor→maior), faixa estreita: nem fio de cabelo nem traço grosso demais
   const minV = top.length ? top[top.length - 1].val : 0, dom = [Math.min(minV, maxV), maxV];
-  const wScale = d3.scaleSqrt().domain(dom).range([2.2, 6]).clamp(true), oScale = d3.scaleSqrt().domain(dom).range([0.5, 0.9]).clamp(true);
+  const wScale = d3.scaleSqrt().domain(dom).range([3.2, 7.5]).clamp(true), oScale = d3.scaleSqrt().domain(dom).range([0.6, 0.95]).clamp(true);
   const token = ++MAP.routeToken; MAP.topLine = null;
   const colorFor = (i) => i === 0 ? css('--flow-max') : (state.dir === 'origem' ? css('--destino') : css('--origem'));
   let pending = 0, done = 0;
@@ -401,7 +406,7 @@ function styleDots(ctx) {
       p.plus = false; o.plus = false;
       p.m.setStyle({ stroke: false, fill: true, fillColor: isSel ? css('--origem') : isOther ? css('--destino') : cNeutral,
                      fillOpacity: !shown ? 0 : isSel ? 1 : isOther ? 0.95 : 0.85 });
-      p.m.setRadius(dotRadius(p.big));
+      p.m.setRadius(dotRadius(p.big, isSel));
     } else {
       p.foc = filtered && !!((mo && mo[u]) || (md && md[u]));
       p.pct = pctU[p.i]; p.plus = true; o.plus = true;
