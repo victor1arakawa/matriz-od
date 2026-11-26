@@ -23,10 +23,10 @@ function buildCtx(ds, S) {
   if (state.unit != null) {
     const mask = maskFor(ds, state.dir === 'origem' ? state.fd : state.fo);
     ctx.conns = conns(ds, S, state.unit, state.dir, cs, mask);
-    ctx.top = ctx.conns.slice(0, 12);
+    ctx.top = ctx.conns.slice(0, state.topN);
     ctx.filteredTotal = ctx.conns.reduce((a, t) => a + t.val, 0);
   } else {
-    ctx.topNational = topPairs(ds, S, cs, state.fo, state.fd, 500);
+    ctx.topNational = topPairs(ds, S, cs, state.fo, state.fd, Math.max(500, state.topN));
   }
   if (state.unit == null || state.mode !== 'pontos') {
     ctx.pass = passAll(ds, S, cs, state.fo, state.fd);
@@ -78,7 +78,7 @@ function setView(tab) {
   else if (state.view !== 'od' || state.ds !== tab) {
     const leavingAgg = state.view === 'agg';
     state.view = 'od';
-    if (state.ds !== tab) { state.ds = tab; state.unit = null; state.cat = 'total'; state.fo = state.fd = ''; state.rankN = 15; $('search-input').value = ''; }
+    if (state.ds !== tab) { state.ds = tab; state.unit = null; state.cat = 'total'; state.fo = state.fd = ''; state.rankN = state.topN; $('search-input').value = ''; }
     else if (leavingAgg) { /* mantém seleção */ }
   }
   render();
@@ -86,14 +86,15 @@ function setView(tab) {
 
 function wire() {
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.tab)));
-  $('dir-toggle').addEventListener('click', (e) => { const b = e.target.closest('button[data-dir]'); if (!b) return; state.dir = b.dataset.dir; state.rankN = 15; render(); });
+  $('dir-toggle').addEventListener('click', (e) => { const b = e.target.closest('button[data-dir]'); if (!b) return; state.dir = b.dataset.dir; state.rankN = state.topN; render(); });
   $('cat-select').addEventListener('change', (e) => { state.cat = e.target.value; render(); });
   $('fo-select').addEventListener('change', (e) => { state.fo = e.target.value; render(); });
   $('fd-select').addEventListener('change', (e) => { state.fd = e.target.value; render(); });
-  $('clear-btn').addEventListener('click', () => { MAP.fitPending = true; state.unit = null; state.fo = state.fd = ''; state.rankN = 15; $('search-input').value = ''; render(); });
+  $('clear-btn').addEventListener('click', () => { MAP.fitPending = true; state.unit = null; state.fo = state.fd = ''; state.rankN = state.topN; $('search-input').value = ''; render(); });
   $('mode-select').addEventListener('change', (e) => { state.mode = e.target.value; render(); });
   $('metric-select').addEventListener('change', (e) => { state.metric = e.target.value; render(); });
   $('route-select').addEventListener('change', (e) => { state.route = e.target.value; render(); });
+  $('topn-input').addEventListener('change', (e) => { const n = Math.max(1, Math.min(500, Math.round(+e.target.value) || state.topN)); state.topN = n; state.rankN = n; e.target.value = n; render(); });
   $('scn-select').addEventListener('change', (e) => { state.scn = e.target.value; if (state.cmp === state.scn) state.cmp = ''; render(); });
   $('cmp-select').addEventListener('change', (e) => { state.cmp = e.target.value; render(); });
   $('agg-ds').addEventListener('change', (e) => { state.agg.ds = e.target.value; state.agg.cat = 'total'; render(); });

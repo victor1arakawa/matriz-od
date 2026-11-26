@@ -5,6 +5,7 @@ const state = {
   unit: null, dir: 'origem', cat: 'total', fo: '', fd: '',
   mode: 'pontos', metric: 'saidas', route: 'off', tiles: '',
   theme: 'dark',   // padrão fixo; a escolha do botão fica salva por navegador
+  topN: 15,    // quantidade exibida: linhas do mapa, Sankey e ranking
   rankN: 15,
   agg: { ds: 'pessoas', cat: 'total', level: 'uf' },
 };
@@ -28,7 +29,7 @@ function stateToHash() {
   if (state.mode !== 'pontos') p.set('m', state.mode);
   if (state.metric !== 'saidas') p.set('k', state.metric);
   if (state.route !== 'off') p.set('rt', state.route);
-  if (state.tiles) p.set('t', state.tiles);
+  if (state.topN !== DEFAULT_STATE.topN) p.set('n', state.topN);
   if (state.view === 'agg') { p.set('ad', state.agg.ds); if (state.agg.cat !== 'total') p.set('ac', state.agg.cat); if (state.agg.level !== 'uf') p.set('al', state.agg.level); }
   return p.toString();
 }
@@ -52,6 +53,7 @@ function hashToState() {
   if (['pontos', 'uf', 'mun'].includes(p.get('m'))) state.mode = p.get('m');
   if (['saidas', 'entradas', 'saldo', 'tkm'].includes(p.get('k'))) state.metric = p.get('k');
   if (['off', 'pre', 'live'].includes(p.get('rt'))) state.route = p.get('rt');
+  { const n = parseInt(p.get('n'), 10); if (n >= 1 && n <= 500) state.topN = n; state.rankN = state.topN; }
   state.tiles = '';   // mapa-base online removido
   if (p.get('ad') === 'cargas') state.agg.ds = 'cargas';
   const adK = DS[state.agg.ds].catIdx;

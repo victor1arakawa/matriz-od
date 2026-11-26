@@ -2,7 +2,7 @@
 let CTX = null;                       // contexto do último render (usado por tooltips/export)
 const unitOfNode = (ds, i) => ds.name[i];
 
-function selectUnit(u) { state.unit = u; state.rankN = 15; MAP.fitPending = true; render(); }
+function selectUnit(u) { state.unit = u; state.rankN = state.topN; MAP.fitPending = true; render(); }
 function catColor(ds, k) { return ds.cats[k].c; }
 function distUnit(ds) { return ds.key === 'pessoas' ? 'pax·km/ano' : 't·km/ano'; }
 
@@ -30,7 +30,7 @@ function syncControls() {
   fillFilterSelect($('fo-select'), ds); fillFilterSelect($('fd-select'), ds);
   $('fo-select').value = state.fo; $('fd-select').value = state.fd;
   $('mode-select').value = state.mode; $('metric-select').value = state.metric;
-  $('route-select').value = state.route;
+  $('route-select').value = state.route; $('topn-input').value = state.topN;
   $('metric-wrap').classList.toggle('hidden', state.mode === 'pontos');
   document.querySelectorAll('#dir-toggle button').forEach((b) => { const on = b.dataset.dir === state.dir; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String((state.view === 'agg' ? 'agg' : state.ds) === b.dataset.tab)));
@@ -237,14 +237,16 @@ function drawSankey(nodes, links, levelNames) {
     .attr('text-anchor', (d) => d.x0 < SK_W / 2 ? 'start' : 'end').attr('fill', css('--text')).attr('font-family', 'Inter, sans-serif').attr('font-size', 10.6)
     .style('pointer-events', 'none').text((d) => d.name.length > 24 ? d.name.slice(0, 22) + '…' : d.name);
 }
+const SK_MAX = 40;   // acima disso o Sankey vira uma mancha ilegível; mapa e ranking seguem a quantidade pedida
 function renderSankey(ctx) {
+  const skN = Math.min(state.topN, SK_MAX);
   const { ds, S, cs } = ctx, cO = css('--origem'), cD = css('--destino');
   const catName = cs < 0 ? (ds.key === 'pessoas' ? 'todos os modais' : 'todas as categorias') : ds.cats[cs].l;
   if (state.unit == null) {
     $('sankey-title').textContent = 'Maiores fluxos do país';
-    $('sankey-sub').textContent = `top 10 pares · ${catName} · ${filterLabel(state.fo)} → ${filterLabel(state.fd)}`;
+    $('sankey-sub').textContent = `top ${Math.min(skN, ctx.topNational.length)} pares${skN < state.topN ? ' (limite de legibilidade)' : ''} · ${catName} · ${filterLabel(state.fo)} → ${filterLabel(state.fd)}`;
     const nodes = new Map(), links = [];
-    ctx.topNational.slice(0, 10).forEach((t) => {
+    ctx.topNational.slice(0, skN).forEach((t) => {
       const a = 'o' + t.o, b = 'd' + t.d;
       if (!nodes.has(a)) nodes.set(a, { id: a, name: ds.name[t.o], color: cO });
       if (!nodes.has(b)) nodes.set(b, { id: b, name: ds.name[t.d], color: cD });
@@ -252,9 +254,9 @@ function renderSankey(ctx) {
     });
     return links.length ? drawSankey([...nodes.values()], links, ['Origem', 'Destino']) : sankeyEmpty(d3.select('#sankey-svg'));
   }
-  const u = state.unit, top = ctx.top.slice(0, 8);
+  const u = state.unit, top = ctx.top.slice(0, skN);
   $('sankey-title').textContent = ds.key === 'pessoas' ? 'Fluxo por modal' : 'Fluxo por categoria de carga';
-  $('sankey-sub').textContent = `${ds.name[u]} · ${state.dir === 'origem' ? 'saídas' : 'entradas'} · ${catName}`;
+  $('sankey-sub').textContent = `${ds.name[u]} · ${state.dir === 'origem' ? 'saídas' : 'entradas'} · top ${Math.min(skN, ctx.top.length)}${skN < state.topN ? ' (limite de legibilidade)' : ''} · ${catName}`;
   if (!top.length) return sankeyEmpty(d3.select('#sankey-svg'));
   const nodes = new Map([['c', { id: 'c', name: ds.name[u], color: state.dir === 'origem' ? cO : cD }]]), agg = new Map();
   const cats = cs < 0 ? ds.cats.map((_, k) => k) : [cs];

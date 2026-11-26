@@ -319,6 +319,7 @@ function liveRoute(dsKey, ds, i, j) {
   return p;
 }
 
+const LIVE_MAX = 50;   // o OSRM público aceita ~1 consulta/s: acima disso as demais ficam como arco tracejado
 function drawFlows(ctx) {
   const { ds, S, top } = ctx;
   MAP.layers.flows.clearLayers(); MAP.layers.sel.clearLayers();
@@ -355,7 +356,7 @@ function drawFlows(ctx) {
     const pre = routeFor(ds.key, u, t.other);
     if (pre) { draw(decodePolyline(pre.poly), false, pre); return; }
     const prov = draw(arcPoints(ua, ob), true, null);           // provisório tracejado até (ou sem) rota
-    if (state.route === 'live') {
+    if (state.route === 'live' && i < LIVE_MAX) {
       pending++; status(`consultando rotas online… 0/${pending}`);
       liveRoute(ds.key, ds, u, t.other).then((r) => {
         done++; if (token !== MAP.routeToken) return;

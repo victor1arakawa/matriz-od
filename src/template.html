@@ -89,6 +89,8 @@
           <option value="pre">Rota — pré-calculada</option>
           <option value="live">Rota — pré-calc. + consulta online</option>
         </select></label>
+      <label class="field"><span>Qtde exibida</span>
+        <input class="sel" type="number" id="topn-input" min="1" max="500" step="1" inputmode="numeric" aria-label="Quantidade de destinos/origens exibidos no mapa, Sankey e ranking" title="Quantidade de destinos/origens (ou pares) exibidos no mapa, no Sankey e no ranking"></label>
       <span id="overlay-ctl" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button class="btn" id="overlay-add" type="button">＋ camada GeoJSON</button>
         <input type="file" id="overlay-file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" multiple>

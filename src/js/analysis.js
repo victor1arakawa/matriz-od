@@ -89,6 +89,6 @@ function renderSumTable() {
 
 function applyPair(ka, kb) {
   state.view = 'od'; state.ds = state.agg.ds; state.cat = state.agg.cat; state.unit = null;
-  state.fo = ka; state.fd = kb; state.rankN = 15;
+  state.fo = ka; state.fd = kb; state.rankN = state.topN;
   render();
 }
