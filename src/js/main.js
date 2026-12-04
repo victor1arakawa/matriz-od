@@ -112,7 +112,7 @@ function wire() {
   $('export-btn').addEventListener('click', (e) => { e.stopPropagation(); const o = menu.classList.toggle('open'); $('export-btn').setAttribute('aria-expanded', o); });
   document.addEventListener('click', () => { menu.classList.remove('open'); $('export-btn').setAttribute('aria-expanded', 'false'); });
   menu.querySelectorAll('[data-exp]').forEach((b) => b.addEventListener('click', () => {
-    ({ 'csv-rank': exportCSVRank, 'csv-uf': exportCSVMatrix, 'csv-ufsum': exportCSVSummary, 'png-map': exportPngMap, 'png-sankey': exportPngSankey, print: () => window.print() })[b.dataset.exp]();
+    ({ 'csv-rank': exportCSVRank, 'csv-uf': exportCSVMatrix, 'csv-ufsum': exportCSVSummary, 'png-map': exportPngMap, 'png-sankey': exportPngSankey, report: openReport, print: () => window.print() })[b.dataset.exp]();
   }));
 
   $('overlay-add').addEventListener('click', () => $('overlay-file').click());

@@ -42,7 +42,12 @@ function exportPngSankey() {
 
 function exportPngMap() {
   if (!MAP.scene) return;
-  const m = MAP.map, size = m.getSize(), W = size.x, H = size.y, TOP = 46;
+  const r = mapSvg(true);
+  svgToPng(r.svg, r.w, r.h, fileBase() + '-mapa.png');
+}
+// SVG do mapa como está na tela; com cabeçalho (PNG) ou sem (relatório)
+function mapSvg(header) {
+  const m = MAP.map, size = m.getSize(), W = size.x, H = size.y, TOP = header ? 46 : 0;
   const P = (la, lo) => { const p = m.latLngToContainerPoint([la, lo]); return [p.x, p.y + TOP]; };
   const ringPath = (ring) => 'M' + ring.map((pt) => { const [x, y] = P(pt[1], pt[0]); return x.toFixed(1) + ' ' + y.toFixed(1); }).join('L') + 'Z';
   const out = [];
@@ -56,6 +61,9 @@ function exportPngMap() {
   const z = m.getZoom();
   for (const cd in GEO.uf) out.push(`<path d="${GEO.uf[cd].map(ringPath).join('')}" fill="${land}" stroke="${ufl}" stroke-width="1.3"/>`);
   const ch = MAP.scene.chor;
+  if (!header && !ch && z >= 6.5) {   // relatório aproximado: limites municipais dão referência quando não há divisa de UF no quadro
+    for (const cd in GEO.mun) out.push(`<path d="${GEO.mun[cd].map(ringPath).join('')}" fill="none" stroke="${ll}" stroke-width="0.5"/>`);
+  }
   if (ch) {
     const src = ch.level === 'uf' ? GEO.uf : GEO.mun;
     for (const [code, col] of ch.colors) if (src[code]) out.push(`<path d="${src[code].map(ringPath).join('')}" fill="${col}" stroke="${ll}" stroke-width="${ch.level === 'uf' ? 0.8 : 0.15}"/>`);
@@ -68,6 +76,14 @@ function exportPngMap() {
   // rota mais frequente (vermelha) por último = por cima das demais
   for (const l of MAP.scene.lines.slice().sort((a, b) => (a.top ? 1 : 0) - (b.top ? 1 : 0))) out.push(`<polyline points="${l.pts.map((p) => P(p[0], p[1]).map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${l.color}" stroke-width="${l.w}" stroke-opacity="${l.op}" stroke-linecap="round"${l.dash ? ' stroke-dasharray="6 6"' : ''}/>`);
   for (const t of MAP.scene.labels) { const [x, y] = P(t.la, t.lo); out.push(`<text x="${x + 10}" y="${y - 8}" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="${css('--text')}" stroke="${css('--panel')}" stroke-width="3" paint-order="stroke">${escapeHtml(t.text)}</text>`); }
+  if (!header && state.unit != null) {   // números = posição na tabela do relatório
+    const ds = curDs();
+    CTX.top.slice(0, 15).forEach((t, i) => {
+      if (!isFinite(ds.la[t.other])) return;
+      const [x, y] = P(ds.la[t.other], ds.lo[t.other]);
+      out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff" stroke="${i === 0 ? css('--flow-max') : css(state.dir === 'origem' ? '--destino' : '--origem')}" stroke-width="1.8"/><text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#1d2b3a">${i + 1}</text>`);
+    });
+  }
   if (!state.tiles) for (const w of MAP.world || []) {
     if (!(z >= w.c.a - 0.5 && z <= w.c.z + 1)) continue;
     const [x, y] = P(w.c.y, w.c.x);
@@ -75,9 +91,9 @@ function exportPngMap() {
   }
   out.push('</g>');
   const ds = curDs(), title = state.unit == null ? $('map-sub').textContent : $('map-sub').textContent;
-  out.push(`<text x="12" y="20" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${css('--text')}">${escapeHtml($('h1').textContent)}</text>
-    <text x="12" y="38" font-family="Arial, sans-serif" font-size="11.5" fill="${css('--text-muted')}">${escapeHtml(title)} · ${escapeHtml(META.cenarios.find((c) => c.id === state.scn).label)} · ${stamp()}</text>
-    <text x="${W - 8}" y="${H + TOP - 6}" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" fill="${css('--text-dim')}">Fonte: EPL/${META.pnl} · malhas IBGE${state.tiles ? ' (mapa-base online não incluído na imagem)' : ''}</text>`);
+  if (header) out.push(`<text x="12" y="20" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${css('--text')}">${escapeHtml($('h1').textContent)}</text>
+    <text x="12" y="38" font-family="Arial, sans-serif" font-size="11.5" fill="${css('--text-muted')}">${escapeHtml(title)} · ${escapeHtml(META.cenarios.find((c) => c.id === state.scn).label)} · ${stamp()}</text>`);
+  out.push(`<text x="${W - 8}" y="${H + TOP - 6}" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" fill="${css('--text-dim')}">Fonte: EPL/${META.pnl} · malhas IBGE${state.tiles ? ' (mapa-base online não incluído na imagem)' : ''}</text>`);
   if (ch) {
     const sc = chorLegendScale();
     if (sc) {
@@ -88,7 +104,7 @@ function exportPngMap() {
         <text x="192" y="${H + TOP - 14}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="${css('--text-muted')}">${sc.hi}</text>`);
     }
   }
-  svgToPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + TOP}" viewBox="0 0 ${W} ${H + TOP}">${out.join('')}</svg>`, W, H + TOP, fileBase() + '-mapa.png');
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + TOP}" viewBox="0 0 ${W} ${H + TOP}">${out.join('')}</svg>`, w: W, h: H + TOP };
 }
 function chorLegendScale() {
   const r = $('map-legend').querySelector('.ramp'); if (!r) return null;

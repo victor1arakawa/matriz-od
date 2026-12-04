@@ -13,7 +13,7 @@ python build/fetch_geo.py [--only geo|vendor]                            # atual
 Testar no navegador: `python -m http.server 8765 --directory dist` (ou `preview_start` "dist" em `.claude/launch.json`). No console: `__od` expõe `state`, `MAP`, `DS`, `META`.
 
 ## Estrutura
-- `src/template.html`, `src/css/app.css`, `src/js/*.js` — front-end. O build concatena os JS **nesta ordem** (util, data, geo, state, map, panels, analysis, export, main) dentro de um único closure; funções são compartilhadas por nome.
+- `src/template.html`, `src/css/app.css`, `src/js/*.js` — front-end. O build concatena os JS **nesta ordem** (util, data, geo, state, map, panels, analysis, export, report, main) dentro de um único closure; funções são compartilhadas por nome.
 - `build/build.py` — lê os ZIPs (`data/raw` **não** é necessário; lê direto do ZIP), junta coordenadas, codifica matrizes, monta o HTML, grava `data/manifest.json`. Cache das matrizes em `build/cache/` (chave = SHA-256 dos ZIPs).
 - `build/validate.py` — teste de integridade HTML × CSV (pares, somas por categoria, totais por zona, valor exato de cada par de pessoas, unidades sem coordenada, ausência de dependência externa). **Rodar após qualquer mudança no build.**
 - `build/routes.py` — rotas OSRM para os maiores pares → `data/routes/rotas_*.json`.

@@ -391,7 +391,7 @@ def main():
 
     # ---- HTML
     tpl = read_text(ROOT / "src" / "template.html")
-    js_order = ["util", "data", "geo", "state", "map", "panels", "analysis", "export", "main"]
+    js_order = ["util", "data", "geo", "state", "map", "panels", "analysis", "export", "report", "main"]
     app_js = "\n".join(read_text(ROOT / "src" / "js" / f"{n}.js") for n in js_order)
     vendor_js = "\n;\n".join(read_text(ROOT / "vendor" / f) for f in ("d3.min.js", "d3-sankey.min.js", "leaflet.min.js"))
     css = (read_text(ROOT / "vendor" / "fonts.css") + "\n" + leaflet_css() + "\n" + read_text(ROOT / "src" / "css" / "app.css"))
@@ -403,7 +403,7 @@ def main():
     data_tags.append(f'<script type="text/plain" id="geo-mun">{geo_blob("malha_mun.json")}</script>')
     data_tags.append(f'<script type="text/plain" id="geo-world">{geo_blob("malha_mundo.json")}</script>')
 
-    html = (tpl.replace("{{TITLE}}", cfg["titulo"]).replace("{{CSS}}", css)
+    html = (tpl.replace("{{LOGO}}", base64.b64encode((ROOT / "src" / "assets" / "antt_logo.png").read_bytes()).decode()).replace("{{TITLE}}", cfg["titulo"]).replace("{{CSS}}", css)
                .replace("{{DATA}}", "\n".join(data_tags))
                .replace("{{VENDOR_JS}}", js_safe(vendor_js)).replace("{{APP_JS}}", js_safe(app_js)))
     assert "{{" not in re.sub(r"<script[^>]*>.*?</script>|<style>.*?</style>", "", html, flags=re.S)

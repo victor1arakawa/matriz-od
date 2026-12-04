@@ -14,6 +14,8 @@
   <div class="track"><div class="bar-fill" id="loading-bar"></div></div>
 </div>
 
+<img id="antt-logo-src" class="hidden" alt="" src="data:image/png;base64,{{LOGO}}">
+
 <div class="app">
   <header class="top">
     <div>
@@ -39,6 +41,7 @@
       <div class="menu" id="export-menu">
         <button class="btn" id="export-btn" aria-haspopup="true" aria-expanded="false">⭳ Exportar</button>
         <div class="menu-list" role="menu">
+          <button role="menuitem" data-exp="report">PDF · relatório formatado</button>
           <button role="menuitem" data-exp="csv-rank">CSV · ranking atual</button>
           <button role="menuitem" data-exp="csv-uf">CSV · matriz UF × UF</button>
           <button role="menuitem" data-exp="csv-ufsum">CSV · resumo por UF</button>
