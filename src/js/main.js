@@ -94,6 +94,10 @@ function wire() {
   $('mode-select').addEventListener('change', (e) => { state.mode = e.target.value; render(); });
   $('metric-select').addEventListener('change', (e) => { state.metric = e.target.value; render(); });
   $('route-select').addEventListener('change', (e) => { state.route = e.target.value; render(); });
+  $('filters-btn').addEventListener('click', () => {      // celular: filtros recolhidos para o mapa aparecer logo
+    const o = $('view-od').classList.toggle('filters-open');
+    $('filters-btn').setAttribute('aria-expanded', o); $('filters-btn').textContent = o ? '✕ Fechar filtros' : '⚙ Filtros e opções';
+  });
   $('topn-input').addEventListener('change', (e) => { const n = Math.max(1, Math.min(500, Math.round(+e.target.value) || state.topN)); state.topN = n; state.rankN = n; e.target.value = n; render(); });
   $('scn-select').addEventListener('change', (e) => { state.scn = e.target.value; if (state.cmp === state.scn) state.cmp = ''; render(); });
   $('cmp-select').addEventListener('change', (e) => { state.cmp = e.target.value; render(); });

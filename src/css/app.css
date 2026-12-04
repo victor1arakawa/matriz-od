@@ -199,3 +199,45 @@ footer.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);co
 .ct-label{white-space:nowrap;transform:translate(-50%,-50%);font-family:var(--ff-body);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ct-label);text-shadow:0 0 3px var(--sea),0 0 3px var(--sea);pointer-events:none}
 
 .osm-dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.7)}
+
+/* ---------- celular ---------- */
+.only-mobile{display:none}
+@media(max-width:700px){
+  .app{padding:10px 10px 32px}
+  h1{font-size:18px}
+  h1 span{display:none}
+  header.top{gap:8px}
+  .top-kpis{width:100%;justify-content:space-between;gap:8px}
+  .kpi{min-width:0}
+  .kpi .val{font-size:17px}
+  .kpi .lbl{font-size:9px}
+  .bar .tabs{width:100%}
+  .bar .tabs button{flex:1;padding-left:6px;padding-right:6px}
+  .bar .tools{width:100%;gap:6px}
+  .bar .tools .btn{padding:9px 10px}
+  #link-btn{font-size:0}
+  #link-btn::before{content:'🔗';font-size:14px}
+  .only-mobile{display:inline-block}
+  #view-od:not(.filters-open) .controls:not(.row2)>.field,
+  #view-od:not(.filters-open) #clear-btn,
+  #view-od:not(.filters-open) .controls.row2{display:none}
+  .controls>#filters-btn{grid-column:auto}
+  #view-od .controls.row2{grid-template-columns:1fr 1fr;gap:10px}
+  #overlay-ctl{grid-column:1/-1}
+  input,.sel,.search-wrap input{font-size:16px}   /* evita o zoom automático do iOS ao focar */
+  .panel{padding:12px 10px 10px;border-radius:12px}
+  #leaflet-map{height:62vh;height:62svh;min-height:340px}
+  .map-legend{max-width:62%;font-size:9px}
+  .map-legend .ramp{width:120px}
+  .map-tooltip{max-width:min(280px,86vw)}
+  .selection-banner{flex-wrap:wrap;gap:6px 8px;padding:8px 10px;font-size:12.5px}
+  .selection-banner .stat{margin-left:0;width:100%}
+  .sankey-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sankey-scroll #sankey-svg{min-width:540px}      /* texto legível; arrastar para o lado */
+  .rank-row{grid-template-columns:22px 1fr auto;gap:2px 8px}
+  .rank-row .dist{grid-column:2/-1;grid-row:2;text-align:left;min-width:0}
+  .ind-grid{grid-template-columns:1fr 1fr}
+  .tbl-wrap{-webkit-overflow-scrolling:touch}
+  #uf-matrix{min-width:520px}
+  #view-agg .panel{overflow-x:auto}
+}

@@ -22,6 +22,7 @@ function showTip(html, evt) {
   let left = mx + 14, top = my + 14;
   if (left > wrap.width - 300) left = mx - 300;
   if (top > wrap.height - t.offsetHeight - 10) top = Math.max(4, my - t.offsetHeight - 10);
+  left = Math.max(4, Math.min(left, wrap.width - t.offsetWidth - 4));   // não deixa sair da tela (celular)
   t.style.left = left + 'px'; t.style.top = top + 'px';
 }
 const hideTip = () => { tipEl().style.opacity = 0; };
